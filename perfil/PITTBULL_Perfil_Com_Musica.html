@@ -1,0 +1,547 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>𝐏𝐈𝐓𝐓𝐁𝐔𝐋𝐋 | Perfil Oficial</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.5.2/css/all.min.css">
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      user-select: none;
+    }
+
+    body {
+      background-color: #070709;
+      color: #ffffff;
+      font-family: 'Inter', sans-serif;
+      min-height: 100vh;
+      min-height: 100svh;
+      overflow-x: hidden;
+      overflow-y: auto;
+      padding: 24px 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      position: relative;
+    }
+
+    /* Fundo animado de balas caindo */
+    #bulletCanvas {
+      position: fixed;
+      top: 0;
+      left: 0;
+      width: 100%;
+      height: 100%;
+      z-index: 1;
+      pointer-events: none;
+    }
+
+    /* Tela Fosca Inicial (Click to Enter) */
+    #overlay {
+      position: fixed;
+      inset: 0;
+      z-index: 999;
+      background: rgba(5, 5, 8, 0.78);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      display: flex;
+      flex-direction: column;
+      justify-content: center;
+      align-items: center;
+      cursor: pointer;
+      transition: opacity 0.8s ease, visibility 0.8s ease;
+    }
+
+    #overlay.hidden {
+      opacity: 0;
+      visibility: hidden;
+      pointer-events: none;
+    }
+
+    .enter-text {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 1.25rem;
+      font-weight: 700;
+      letter-spacing: 3px;
+      color: #fff;
+      text-shadow: 0 0 15px rgba(255, 30, 66, 0.85);
+      animation: pulse 1.8s infinite;
+      text-align: center;
+      padding: 0 20px;
+    }
+
+    .enter-sub {
+      margin-top: 10px;
+      font-size: 0.8rem;
+      color: #9ca3af;
+      letter-spacing: 1px;
+    }
+
+    @keyframes pulse {
+      0%, 100% { transform: scale(1); opacity: 1; }
+      50% { transform: scale(1.04); opacity: 0.7; }
+    }
+
+    /* Card Principal */
+    .card {
+      position: relative;
+      z-index: 10;
+      width: 92%;
+      max-width: 440px;
+      background: rgba(16, 16, 22, 0.65);
+      border: 1px solid rgba(255, 30, 66, 0.35);
+      border-radius: 22px;
+      padding: 32px 26px;
+      backdrop-filter: blur(14px);
+      -webkit-backdrop-filter: blur(14px);
+      box-shadow: 0 0 40px rgba(255, 20, 60, 0.18), inset 0 0 20px rgba(255, 255, 255, 0.03);
+      text-align: center;
+      transition: transform 0.3s ease;
+    }
+
+    .card:hover {
+      border-color: rgba(255, 30, 66, 0.7);
+    }
+
+    /* Avatar */
+    .avatar-wrapper {
+      position: relative;
+      width: 118px;
+      height: 118px;
+      margin: 0 auto 16px;
+    }
+
+    .avatar {
+      width: 100%;
+      height: 100%;
+      border-radius: 50%;
+      object-fit: cover;
+      border: 3px solid #ff1e42;
+      box-shadow: 0 0 25px rgba(255, 30, 66, 0.75);
+    }
+
+    .status-dot {
+      position: absolute;
+      bottom: 6px;
+      right: 6px;
+      width: 20px;
+      height: 20px;
+      background: #ef4444;
+      border: 3px solid #101016;
+      border-radius: 50%;
+      box-shadow: 0 0 10px #ef4444;
+    }
+
+    /* Nome e Tag */
+    .username {
+      font-size: 2rem;
+      font-weight: 800;
+      letter-spacing: 2px;
+      color: #ffffff;
+      text-shadow: 0 0 18px rgba(255, 30, 66, 0.8);
+      margin-bottom: 4px;
+    }
+
+    .discord-handle {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.85rem;
+      color: #a1a1aa;
+      background: rgba(255, 255, 255, 0.06);
+      padding: 5px 12px;
+      border-radius: 999px;
+      cursor: pointer;
+      transition: 0.2s;
+      margin-bottom: 18px;
+    }
+
+    .discord-handle:hover {
+      background: rgba(88, 101, 242, 0.25);
+      color: #fff;
+    }
+
+    /* Badges / Conquistas */
+    .badges {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+      margin-bottom: 20px;
+    }
+
+    .badge {
+      font-size: 0.75rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 10px;
+      background: rgba(255, 30, 66, 0.12);
+      border: 1px solid rgba(255, 30, 66, 0.35);
+      color: #fca5a5;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .badge.gold {
+      background: rgba(245, 158, 11, 0.14);
+      border-color: rgba(245, 158, 11, 0.45);
+      color: #fcd34d;
+    }
+
+    /* Seções de Info */
+    .info-box {
+      background: rgba(0, 0, 0, 0.35);
+      border: 1px solid rgba(255, 255, 255, 0.07);
+      border-radius: 14px;
+      padding: 14px;
+      margin-bottom: 14px;
+      text-align: left;
+    }
+
+    .info-title {
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.72rem;
+      text-transform: uppercase;
+      letter-spacing: 1.5px;
+      color: #ff1e42;
+      margin-bottom: 8px;
+      font-weight: 700;
+    }
+
+    .info-item {
+      font-size: 0.88rem;
+      color: #e4e4e7;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      margin-bottom: 6px;
+    }
+
+    .info-item:last-child {
+      margin-bottom: 0;
+    }
+
+    .info-item i {
+      color: #ff1e42;
+      width: 16px;
+      text-align: center;
+    }
+
+    /* Rodapé do Card (Views + Música) */
+    .footer-bar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-top: 18px;
+      padding-top: 14px;
+      border-top: 1px solid rgba(255, 255, 255, 0.08);
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.8rem;
+      color: #a1a1aa;
+    }
+
+    .views {
+      display: flex;
+      align-items: center;
+      gap: 7px;
+      color: #e4e4e7;
+    }
+
+    .views i {
+      color: #ff1e42;
+    }
+
+    .music-btn {
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      color: #fff;
+      padding: 6px 12px;
+      border-radius: 8px;
+      cursor: pointer;
+      font-family: 'JetBrains Mono', monospace;
+      font-size: 0.75rem;
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      transition: 0.2s;
+    }
+
+    .music-btn:hover {
+      background: rgba(255, 30, 66, 0.25);
+      border-color: #ff1e42;
+    }
+
+    /* Toast de Copiado */
+    #toast {
+      position: fixed;
+      bottom: 24px;
+      left: 50%;
+      transform: translateX(-50%) translateY(80px);
+      background: #ff1e42;
+      color: #fff;
+      padding: 10px 20px;
+      border-radius: 10px;
+      font-size: 0.85rem;
+      font-weight: 600;
+      z-index: 1000;
+      transition: transform 0.3s ease;
+      box-shadow: 0 10px 25px rgba(255, 30, 66, 0.4);
+    }
+
+    #toast.show {
+      transform: translateX(-50%) translateY(0);
+    }
+
+    /* Player de áudio local */
+    #site-audio { display: none; }
+    @media (max-width: 480px) {
+      .card {
+        padding: 26px 18px;
+      }
+      .username {
+        font-size: 1.7rem;
+      }
+      .footer-bar {
+        gap: 10px;
+        flex-wrap: wrap;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Tela Fosca Inicial -->
+  <div id="overlay" onclick="enterSite()">
+    <div class="enter-text">[ CLIQUE PARA ACESSAR ]</div>
+    <div class="enter-sub">𝐏𝐈𝐓𝐓𝐁𝐔𝐋𝐋 • Perfil Oficial</div>
+  </div>
+
+  <!-- Canvas das Balas Caindo -->
+  <canvas id="bulletCanvas"></canvas>
+
+  <!-- Música enviada: arquivo MP3 na mesma pasta deste HTML -->
+  <audio id="site-audio" preload="auto" loop>
+    <source src="musica.mp3" type="audio/mpeg">
+  </audio>
+
+  <!-- Card Principal -->
+  <div class="card">
+    <div class="avatar-wrapper">
+      <!-- TROQUE O SRC ABAIXO PELO NOME DA SUA IMAGEM (ex: avatar.png) -->
+      <img src="data:image/webp;base64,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" alt="Foto de perfil de PITTBULL" class="avatar" />
+      <div class="status-dot" title="Ocupado / Em Jogo"></div>
+    </div>
+
+    <h1 class="username">𝐏𝐈𝐓𝐓𝐁𝐔𝐋𝐋</h1>
+
+    <div class="discord-handle" onclick="copyDiscord()" title="Clique para copiar Discord">
+      <i class="fa-brands fa-discord"></i>
+      <span>codigo.404</span>
+      <i class="fa-regular fa-copy" style="font-size: 0.75rem;"></i>
+    </div>
+
+    <div class="badges">
+      <span class="badge gold"><i class="fa-solid fa-trophy"></i> 2x Campeão</span>
+      <span class="badge"><i class="fa-solid fa-crosshairs"></i> X-Treino</span>
+      <span class="badge"><i class="fa-solid fa-fire"></i> Rumo LBFF & LAFF</span>
+    </div>
+
+    <div class="info-box">
+      <div class="info-title"><i class="fa-solid fa-gamepad"></i> Competitivo & Games</div>
+      <div class="info-item">
+        <i class="fa-solid fa-car-burst"></i>
+        <span><strong>FiveM</strong> — Player • 2 Campeonatos</span>
+      </div>
+      <div class="info-item">
+        <i class="fa-solid fa-skull"></i>
+        <span><strong>Free Fire</strong> — Liga X-Treino (LBFF / LAFF)</span>
+      </div>
+    </div>
+
+    <div class="info-box">
+      <div class="info-title"><i class="fa-solid fa-microchip"></i> Meu Setup</div>
+      <div class="info-item">
+        <i class="fa-solid fa-computer-mouse"></i>
+        <span>Mouse <strong>Attack Shark X11</strong></span>
+      </div>
+      <div class="info-item">
+        <i class="fa-solid fa-keyboard"></i>
+        <span>Teclado <strong>Attack Shark</strong></span>
+      </div>
+    </div>
+
+    <div class="footer-bar">
+      <div class="views" title="Total de visualizações no perfil">
+        <i class="fa-solid fa-eye"></i>
+        <span id="view-count">Carregando...</span>
+      </div>
+
+      <button class="music-btn" onclick="toggleMute()" id="muteBtn">
+        <i class="fa-solid fa-volume-high" id="muteIcon"></i>
+        <span id="muteText">ZN PITBULL</span>
+      </button>
+    </div>
+  </div>
+
+  <div id="toast">Discord "codigo.404" copiado!</div>
+
+  <script>
+    // 1. PLAYER DA MÚSICA MP3 ENVIADA
+    const player = document.getElementById('site-audio');
+    let isMuted = false;
+    player.volume = 0.65;
+
+    function enterSite() {
+      document.getElementById('overlay').classList.add('hidden');
+      // O navegador permite iniciar o áudio após o clique do visitante.
+      player.play().catch(() => {
+        document.getElementById('muteText').textContent = 'CLIQUE PARA TOCAR';
+      });
+    }
+
+    function toggleMute() {
+      const icon = document.getElementById('muteIcon');
+      if (isMuted) {
+        player.muted = false;
+        icon.className = 'fa-solid fa-volume-high';
+        document.getElementById('muteText').textContent = 'ZN PITBULL';
+        isMuted = false;
+      } else {
+        player.muted = true;
+        icon.className = 'fa-solid fa-volume-xmark';
+        document.getElementById('muteText').textContent = 'SOM DESLIGADO';
+        isMuted = true;
+      }
+    }
+
+    // 2. COPIAR DISCORD
+    async function copyDiscord() {
+      const discord = 'codigo.404';
+      const toast = document.getElementById('toast');
+
+      try {
+        await navigator.clipboard.writeText(discord);
+        toast.textContent = 'Discord "codigo.404" copiado!';
+      } catch (error) {
+        // Fallback para navegadores/contextos sem Clipboard API
+        const temp = document.createElement('textarea');
+        temp.value = discord;
+        temp.style.position = 'fixed';
+        temp.style.opacity = '0';
+        document.body.appendChild(temp);
+        temp.select();
+        const copied = document.execCommand('copy');
+        temp.remove();
+        toast.textContent = copied
+          ? 'Discord "codigo.404" copiado!'
+          : 'Não foi possível copiar automaticamente: codigo.404';
+      }
+
+      toast.classList.add('show');
+      setTimeout(() => toast.classList.remove('show'), 2500);
+    }
+
+    // 3. CONTADOR DE VISUALIZAÇÕES ONLINE
+    function loadViews() {
+      const countEl = document.getElementById('view-count');
+      // Contador local: conta visitas neste navegador/dispositivo.
+      // Para um total público compartilhado, é necessário configurar um serviço de contador.
+      let localViews = Number.parseInt(localStorage.getItem('pittbull_views') || '0', 10);
+      if (!Number.isFinite(localViews)) localViews = 0;
+      localViews += 1;
+      localStorage.setItem('pittbull_views', String(localViews));
+      countEl.textContent = localViews.toLocaleString('pt-BR') + ' visitas';
+    }
+    loadViews();
+
+    // 4. ANIMAÇÃO DE BALAS / CÁPSULAS DOURADAS CAINDO NO FUNDO
+    const canvas = document.getElementById('bulletCanvas');
+    const ctx = canvas.getContext('2d');
+
+    function resizeCanvas() {
+      canvas.width = window.innerWidth;
+      canvas.height = window.innerHeight;
+    }
+    window.addEventListener('resize', resizeCanvas);
+    resizeCanvas();
+
+    class BulletShell {
+      constructor() {
+        this.reset(true);
+      }
+
+      reset(initial = false) {
+        this.x = Math.random() * canvas.width;
+        this.y = initial ? Math.random() * canvas.height : -30;
+        this.speedY = 2.2 + Math.random() * 3.8;
+        this.speedX = (Math.random() - 0.5) * 1.2;
+        this.angle = Math.random() * Math.PI * 2;
+        this.spin = (Math.random() - 0.5) * 0.08;
+        this.scale = 0.65 + Math.random() * 0.65;
+        this.opacity = 0.25 + Math.random() * 0.55;
+      }
+
+      update() {
+        this.y += this.speedY;
+        this.x += this.speedX;
+        this.angle += this.spin;
+
+        if (this.y > canvas.height + 40) {
+          this.reset(false);
+        }
+      }
+
+      draw() {
+        ctx.save();
+        ctx.translate(this.x, this.y);
+        ctx.rotate(this.angle);
+        ctx.scale(this.scale, this.scale);
+        ctx.globalAlpha = this.opacity;
+
+        // Estojo dourado (latão)
+        const brassGrad = ctx.createLinearGradient(-4, 0, 4, 0);
+        brassGrad.addColorStop(0, '#92400e');
+        brassGrad.addColorStop(0.5, '#fbbf24');
+        brassGrad.addColorStop(1, '#78350f');
+
+        ctx.fillStyle = brassGrad;
+        ctx.fillRect(-3.5, -8, 7, 16);
+
+        // Base da cápsula
+        ctx.fillStyle = '#d97706';
+        ctx.fillRect(-4.2, 6, 8.4, 2.5);
+
+        // Ponta do projétil (cobre)
+        ctx.beginPath();
+        ctx.moveTo(-3.5, -8);
+        ctx.quadraticCurveTo(0, -19, 3.5, -8);
+        ctx.closePath();
+        ctx.fillStyle = '#b45309';
+        ctx.fill();
+
+        ctx.restore();
+      }
+    }
+
+    const bullets = Array.from({ length: 45 }, () => new BulletShell());
+
+    function animate() {
+      ctx.clearRect(0, 0, canvas.width, canvas.height);
+      bullets.forEach(b => {
+        b.update();
+        b.draw();
+      });
+      requestAnimationFrame(animate);
+    }
+    animate();
+  </script>
+</body>
+</html>
